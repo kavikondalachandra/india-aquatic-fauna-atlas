@@ -17,7 +17,10 @@ An eye-catching, colorful, cross-platform interactive visual Atlas documenting *
 - **Live GBIF India Explorer**: Query georeferenced Indian observations with field photos live from `api.gbif.org` (`country=IN`) and pin new species straight into your Atlas Gallery & ESRI Map.
 - **Authoritative Sources & Citations**: Synthesizes and cites **Zoological Survey of India (ZSI)**, **IIFM**, **Wadia Institute of Himalayan Geology (WIHG)**, **MoEFCC**, **Forest Survey of India (FSI)**, **ICFRE**, **State Forest Departments**, **State/City & Imperial Gazetteers**, and **Research Articles / Expedition Reports**.
 
-## Quick Launch (Cross-Platform Desktop GUI)
+## Instant Launch (Zero Setup — No `.bat` File Required)
+- **Windows / macOS / Linux**: Double-click `Index.html` in the project root (or `atlas/index.html`) to open the interactive Atlas directly in your web browser (`file://` mode supported via `atlas/data/species_atlas.js`).
+
+## Optional Desktop GUI & Local Web Launchers
 - **Windows**: Double-click `Launch_India_Atlas.bat`
 - **macOS / Linux**: Run `./launch_india_atlas.sh` (or `python3 launcher.py`)
 
