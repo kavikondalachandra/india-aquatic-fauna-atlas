@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bharatiya Jalajeev Atlas — India Aquatic &amp; Riverine Fauna Atlas</title>
+  <meta name="description" content="Interactive Cross-Platform Atlas of India's Aquatic &amp; Riverine Fishes, Animals, Reptiles, and Amphibians across Rivers, Waterways, Lakes, and Ponds (including Himalayas, Andaman &amp; Nicobar, and Lakshadweep). Concept &amp; Design by K.S. Chandra, 2026." />
+
+  <!-- Leaflet for API-Key-Free ESRI Satellite & Terrain Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Top Hero Banner -->
+  <header class="hero-header">
+    <div class="hero-wave-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-left">
+        <div class="hero-badge-row">
+          <span class="pill-glow">🇮🇳 All 28 States &amp; 8 Union Territories</span>
+          <span class="pill-glow pill-himalaya">🏔️ Himalayas</span>
+          <span class="pill-glow pill-andaman">🏝️ Andaman &amp; Nicobar</span>
+          <span class="pill-glow pill-laksha">🐚 Lakshadweep</span>
+          <span class="pill-glow pill-esri">🛰️ ESRI Satellite &amp; Terrain</span>
+        </div>
+        <h1>Bharatiya Jalajeev Atlas</h1>
+        <p class="hero-subtitle">
+          Interactive Visual Atlas of <strong>Aquatic &amp; Riverine Fishes, Animals, Reptiles &amp; Amphibians</strong> across India's Rivers, Waterways, Lakes &amp; Ponds — from Earliest Classical &amp; Gazetteer Records to 2026
+        </p>
+        <div class="attribution-bar">
+          <span>✨ <strong>Concept &amp; Design by K.S. Chandra, 2026</strong></span>
+          <a href="mailto:kavikondalaschandra@gmail.com">📧 kavikondalaschandra@gmail.com</a>
+        </div>
+      </div>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat-card">
+          <span class="stat-num" id="statTotalSpecies">--</span>
+          <span class="stat-label">Cataloged Taxa</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="statStatesCovered">36</span>
+          <span class="stat-label">States &amp; UTs</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="statFarmed">--</span>
+          <span class="stat-label">Farmed / Food</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="statVenomous">--</span>
+          <span class="stat-label">Poisonous / Venom</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num" id="statInvasive">--</span>
+          <span class="stat-label">Exotic &amp; Invasive</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="main-nav" role="tablist">
+      <button class="nav-tab active" data-tab="gallery" role="tab">🐟 Species Gallery</button>
+      <button class="nav-tab" data-tab="map" role="tab">🛰️ ESRI Satellite &amp; Terrain Map</button>
+      <button class="nav-tab" data-tab="gbif" role="tab">🌐 Live GBIF India Explorer</button>
+      <button class="nav-tab" data-tab="analytics" role="tab">📊 Analytics &amp; Timeline</button>
+      <button class="nav-tab" data-tab="sources" role="tab">📚 Sources &amp; Citations</button>
+    </nav>
+  </header>
+
+  <!-- Quick Regional & Classification Preset Strip -->
+  <section class="preset-strip">
+    <div class="preset-inner">
+      <span class="preset-title">Quick Filters:</span>
+      <button class="preset-chip active" data-preset="all">🌊 All India</button>
+      <button class="preset-chip" data-preset="himalayas">🏔️ Himalayas</button>
+      <button class="preset-chip" data-preset="andaman">🏝️ Andaman &amp; Nicobar</button>
+      <button class="preset-chip" data-preset="lakshadweep">🐚 Lakshadweep</button>
+      <button class="preset-chip chip-danger" data-preset="poisonous">☠️ Poisonous / Venomous</button>
+      <button class="preset-chip chip-safe" data-preset="nonpoisonous">✅ Non-Poisonous</button>
+      <button class="preset-chip chip-food" data-preset="farmed">🍽️ Cultivated / Farmed Food</button>
+      <button class="preset-chip chip-native" data-preset="indigenous">🌿 Indigenous</button>
+      <button class="preset-chip chip-endemic" data-preset="endemic">💎 Endemic to India</button>
+      <button class="preset-chip chip-exotic" data-preset="exotic">✈️ Exotic</button>
+      <button class="preset-chip chip-invasive" data-preset="invasive">⚠️ Invasive</button>
+      <button class="preset-chip chip-pinned" data-preset="myatlas">📌 My Atlas (<span id="myAtlasCount">0</span>)</button>
+      <button class="preset-chip chip-gbif" id="quickOpenGbifBtn" type="button">🌐 Live GBIF India Explorer</button>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="atlas-shell">
+    <!-- Filter Sidebar (shared by Gallery and Map) -->
+    <aside class="filter-sidebar" id="filterSidebar">
+      <div class="sidebar-header">
+        <h2>🔍 Classification Filters</h2>
+        <button id="resetFiltersBtn" class="btn-reset" title="Reset all filters">Reset</button>
+      </div>
+
+      <div class="filter-group">
+        <label for="searchInput">Search Species, Vernacular, River or Lake</label>
+        <input type="text" id="searchInput" placeholder="e.g. Mahseer, Gharial, Chilika, Beas..." />
+      </div>
+
+      <div class="filter-group">
+        <label for="groupFilter">Taxonomic Group</label>
+        <select id="groupFilter">
+          <option value="ALL">All Groups (Fishes, Reptiles, Amphibians, Animals)</option>
+          <option value="Fishes">🐟 Fishes (River, Hillstream, Pond &amp; Lagoon)</option>
+          <option value="Reptiles">🐊 Reptiles (Crocodiles, Turtles, Water Snakes)</option>
+          <option value="Amphibians">🐸 Amphibians (Frogs, Toads, Newts, Caecilians)</option>
+          <option value="Aquatic Animals">🐬 Aquatic Animals (Dolphins, Otters, Prawns, Molluscs)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="stateFilter">State / Union Territory (All 36)</label>
+        <select id="stateFilter">
+          <option value="ALL">All 28 States &amp; 8 UTs</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="regionFilter">Biogeographic / Island / Mountain Zone</label>
+        <select id="regionFilter">
+          <option value="ALL">All Biogeographic Regions</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="waterbodyFilter">Waterbody / Habitat Type</label>
+        <select id="waterbodyFilter">
+          <option value="ALL">All Waterbodies (Rivers, Lakes, Ponds...)</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="toxicityFilter">Toxicity Classification</label>
+        <select id="toxicityFilter">
+          <option value="ALL">All (Poisonous &amp; Non-Poisonous)</option>
+          <option value="Poisonous / Venomous">☠️ Poisonous / Venomous</option>
+          <option value="Non-Poisonous">✅ Non-Poisonous</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="originFilter">Origin &amp; Ecological Status</label>
+        <select id="originFilter">
+          <option value="ALL">All Origins (Indigenous, Exotic, Invasive)</option>
+          <option value="INDIGENOUS_ALL">🌿 All Indigenous (Native + Endemic)</option>
+          <option value="Indigenous">🌿 Indigenous (Native)</option>
+          <option value="Indigenous (Endemic to India)">💎 Indigenous (Endemic to India)</option>
+          <option value="Exotic (Introduced)">✈️ Exotic (Introduced)</option>
+          <option value="Invasive">⚠️ Invasive Alien Species</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="foodFilter">Food &amp; Aquaculture Status</label>
+        <select id="foodFilter">
+          <option value="ALL">All Utilization Categories</option>
+          <option value="Cultivated / Farmed for Food">🍽️ Cultivated / Farmed for Food</option>
+          <option value="Wild-Caught Food Species">🎣 Wild-Caught Food Species</option>
+          <option value="Non-Food / Protected">🛡️ Non-Food / Protected / Ecological</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="sourceFilter">Institutional Data Source</label>
+        <select id="sourceFilter">
+          <option value="ALL">All Authoritative Sources</option>
+          <option value="ZSI">Zoological Survey of India (ZSI)</option>
+          <option value="IIFM">IIFM (Forest &amp; Wetland Mgmt)</option>
+          <option value="WIHG">Wadia Institute (WIHG)</option>
+          <option value="MoEFCC">MoEFCC (Govt. of India)</option>
+          <option value="FSI">Forest Survey of India (FSI)</option>
+          <option value="ICFRE">ICFRE / FRI</option>
+          <option value="State Forest Dept">State &amp; UT Forest Depts</option>
+          <option value="Gazetteers">State / City &amp; Imperial Gazetteers</option>
+          <option value="Research/Surveys">Research Articles &amp; Expeditions</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label for="eraFilter">Historical Record Era</label>
+        <select id="eraFilter">
+          <option value="ALL">Earliest Times to 2026</option>
+        </select>
+      </div>
+
+      <div class="sidebar-footer-info">
+        Showing <strong id="visibleCount">0</strong> of <strong id="totalCount">0</strong> species
+      </div>
+    </aside>
+
+    <!-- Active Content Area -->
+    <section class="content-area">
+      <!-- TAB 1: SPECIES GALLERY -->
+      <div class="tab-panel active" id="tab-gallery">
+        <div class="toolbar-row">
+          <div class="active-filters-summary" id="activeFilterSummary">
+            Showing all cataloged Indian aquatic &amp; riverine fauna
+          </div>
+          <div class="toolbar-actions">
+            <button id="toolbarMyAtlasBtn" class="btn-myatlas-cta" type="button" title="Filter to species pinned in My Atlas">
+              📌 My Atlas (<span id="toolbarMyAtlasCount">0</span>)
+            </button>
+            <button id="toolbarGbifBtn" class="btn-gbif-cta" type="button" title="Search 50,000+ live Indian aquatic records from GBIF">
+              🌐 Live GBIF India Explorer
+            </button>
+            <div class="sort-controls">
+              <label for="sortSelect">Sort:</label>
+              <select id="sortSelect">
+                <option value="name">Common Name (A–Z)</option>
+                <option value="scientific">Scientific Name (A–Z)</option>
+                <option value="group">Taxonomic Group</option>
+                <option value="iucn">Conservation Priority (CR → LC)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="species-grid" id="speciesGrid"></div>
+      </div>
+
+      <!-- TAB 2: ESRI SATELLITE & TERRAIN MAP -->
+      <div class="tab-panel" id="tab-map">
+        <div class="map-controls-bar">
+          <div class="map-layer-group">
+            <span class="map-bar-label">ESRI Basemap (API-Key Free):</span>
+            <button class="map-layer-btn active" data-basemap="imagery">🛰️ ESRI Satellite</button>
+            <button class="map-layer-btn" data-basemap="topo">⛰️ ESRI Terrain / Topo</button>
+            <button class="map-layer-btn" data-basemap="relief">🗺️ Physical Relief</button>
+            <label class="overlay-toggle">
+              <input type="checkbox" id="esriLabelsToggle" checked /> Place &amp; River Labels
+            </label>
+            <button id="mapGbifBtn" class="btn-gbif-cta" type="button" style="margin-left:auto;">🌐 Live GBIF India Explorer</button>
+          </div>
+          <div class="map-fly-group">
+            <span class="map-bar-label">Fly To:</span>
+            <button class="fly-btn" data-fly="india">🇮🇳 All India</button>
+            <button class="fly-btn" data-fly="himalayas">🏔️ Himalayas</button>
+            <button class="fly-btn" data-fly="ladakh">❄️ Ladakh</button>
+            <button class="fly-btn" data-fly="andaman">🏝️ Andaman &amp; Nicobar</button>
+            <button class="fly-btn" data-fly="lakshadweep">🐚 Lakshadweep</button>
+            <button class="fly-btn" data-fly="westernghats">🌴 Western Ghats</button>
+            <button class="fly-btn" data-fly="northeast">🌿 North-East &amp; Loktak</button>
+            <button class="fly-btn" data-fly="chilika">🦩 Chilika &amp; Bhitarkanika</button>
+          </div>
+        </div>
+        <div id="atlasMap" class="atlas-map"></div>
+        <div class="map-legend">
+          <span><i class="dot dot-fish"></i> Fishes</span>
+          <span><i class="dot dot-reptile"></i> Reptiles</span>
+          <span><i class="dot dot-amphibian"></i> Amphibians</span>
+          <span><i class="dot dot-animal"></i> Aquatic Animals (Mammals / Crustaceans / Molluscs)</span>
+          <span><i class="dot dot-pinned"></i> Live GBIF Pinned Sighting</span>
+          <span class="map-attribution-note">Tiles © Esri — World Imagery, World Topo, World Physical &amp; Reference Labels (No API Key Required)</span>
+        </div>
+      </div>
+
+      <!-- TAB 3: LIVE GBIF INDIA AQUATIC EXPLORER -->
+      <div class="tab-panel" id="tab-gbif">
+        <div class="gbif-hero-box">
+          <div>
+            <h2>🌐 Live GBIF India Aquatic Biodiversity Explorer</h2>
+            <p>
+              Query live georeferenced occurrence photographs across India (<code>country=IN</code>) directly from the Global Biodiversity Information Facility (GBIF) — covering thousands of Indian freshwater fishes, amphibians, reptiles, river mammals &amp; molluscs — and pin discoveries directly onto your ESRI Map &amp; Atlas Gallery.
+            </p>
+          </div>
+          <div class="gbif-query-bar">
+            <input type="text" id="gbifSearchInput" placeholder="Enter taxon or region (e.g. Tor putitora, Andaman, Kerala frog...)" />
+            <select id="gbifPresetTaxon">
+              <option value="">All Aquatic Presets</option>
+              <option value="Actinopterygii">Ray-finned Fishes (Actinopterygii)</option>
+              <option value="Amphibia">Amphibians (Frogs, Toads, Newts)</option>
+              <option value="Testudines">Freshwater Turtles &amp; Terrapins</option>
+              <option value="Crocodylia">Crocodiles &amp; Gharials</option>
+              <option value="Platanista">River Dolphins</option>
+              <option value="Lutrogale">Indian Otters</option>
+            </select>
+            <button id="gbifSearchBtn" class="btn-primary">Search Live GBIF</button>
+          </div>
+          <div class="gbif-quick-tags">
+            <button class="gbif-tag" data-gbif-q="Tor putitora">Golden Mahseer</button>
+            <button class="gbif-tag" data-gbif-q="Gavialis gangeticus">Gharial</button>
+            <button class="gbif-tag" data-gbif-q="Nasikabatrachus">Purple Frog</button>
+            <button class="gbif-tag" data-gbif-q="Tylototriton">Himalayan Newt</button>
+            <button class="gbif-tag" data-gbif-q="Crocodylus porosus">Andaman Saltwater Crocodile</button>
+            <button class="gbif-tag" data-gbif-q="Chelonia mydas">Lakshadweep Green Turtle</button>
+            <button class="gbif-tag" data-gbif-q="Platanista gangetica">Gangetic Dolphin</button>
+          </div>
+        </div>
+        <div id="gbifStatus" class="gbif-status">Click <strong>Search Live GBIF</strong> or choose a quick preset above to fetch live georeferenced records with field photographs from India.</div>
+        <div id="gbifResultsGrid" class="species-grid"></div>
+      </div>
+
+      <!-- TAB 4: ANALYTICS & HISTORICAL TIMELINE -->
+      <div class="tab-panel" id="tab-analytics">
+        <div class="analytics-grid" id="analyticsGrid"></div>
+      </div>
+
+      <!-- TAB 5: AUTHORITATIVE SOURCES & CITATIONS -->
+      <div class="tab-panel" id="tab-sources">
+        <div class="sources-intro">
+          <h2>📚 Authoritative Institutional Sources, Gazetteers &amp; Expeditions</h2>
+          <p>
+            Every record in the <strong>Bharatiya Jalajeev Atlas</strong> synthesizes distribution, toxicity, cultivation, conservation, and historical baseline data from India's premier zoological, forestry, geological, and administrative institutions. Click any institution below to filter the Atlas by its records.
+          </p>
+        </div>
+        <div id="sourcesCards" class="sources-cards"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Species Detail Modal -->
+  <div id="speciesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button class="modal-close" id="modalCloseBtn" aria-label="Close">✕</button>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="atlas-footer">
+    <div>
+      <strong>Bharatiya Jalajeev Atlas — India Aquatic &amp; Riverine Fauna Atlas</strong> •
+      Covers Rivers, Waterways, Lakes &amp; Ponds across all 28 States &amp; 8 UTs (incl. Himalayas, Andaman &amp; Nicobar, Lakshadweep)
+    </div>
+    <div>
+      <strong>Concept &amp; Design by K.S. Chandra, 2026</strong> •
+      <a href="mailto:kavikondalaschandra@gmail.com">kavikondalaschandra@gmail.com</a> •
+      Sources: ZSI, IIFM, WIHG, MoEFCC, FSI, ICFRE, State Forest Depts, Gazetteers, GBIF &amp; Wikimedia
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
